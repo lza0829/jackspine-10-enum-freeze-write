@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { get } from "../api.js";
 
-export default function TablePage({ title, desc, path, action }) {
+export default function TablePage({ title, desc, path, action, tick = 0 }) {
   const [rows, setRows] = useState([]);
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
@@ -17,13 +17,14 @@ export default function TablePage({ title, desc, path, action }) {
 
   useEffect(() => {
     load();
-  }, [path]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [path, tick]);
 
   const cols = rows[0] ? Object.keys(rows[0]) : [];
 
   return (
     <section>
-      <h2 className="块题">{title}</h2>
+      {title ? <h2 className="块题">{title}</h2> : null}
       {desc ? <p className="说明">{desc}</p> : null}
       <div className="行钮">
         <button className="次" type="button" onClick={load}>

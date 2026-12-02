@@ -4,6 +4,16 @@ export async function get(path) {
   return r.json();
 }
 
+function 解错(t, data, r) {
+  const detail = data && data.detail;
+  if (detail && typeof detail === "object") {
+    // 冻写错码响应：{ detail: { 错码, 消息, 冻票号 } }
+    return detail.消息 || detail.错码 || JSON.stringify(detail);
+  }
+  const msg = detail || t || r.statusText;
+  return typeof msg === "string" ? msg : JSON.stringify(msg);
+}
+
 export async function post(path, body = {}) {
   const r = await fetch(path, {
     method: "POST",
@@ -18,8 +28,7 @@ export async function post(path, body = {}) {
     data = t;
   }
   if (!r.ok) {
-    const msg = (data && data.detail) || t || r.statusText;
-    throw new Error(typeof msg === "string" ? msg : JSON.stringify(msg));
+    throw new Error(解错(t, data, r));
   }
   return data;
 }

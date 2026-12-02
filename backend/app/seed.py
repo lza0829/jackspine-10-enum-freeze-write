@@ -1,5 +1,6 @@
 from app.db import 连接
 from app.modules import 插脊枚举
+from app.modules import 枚举冻结写 as 冻结写
 
 STUBS = [
     "同口再插拒",
@@ -55,5 +56,8 @@ def 初始化库() -> None:
             )
     if c.execute("SELECT COUNT(*) FROM 宿主口册").fetchone()[0] == 0:
         插脊枚举.演示清台(c)
+    # 枚举冻结写：建冻票册与流水补列；seed 保证可开冻的口甲自带一棵树。
+    冻结写.初始化(c)
+    冻结写.种子口甲树(c)
     c.commit()
     c.close()

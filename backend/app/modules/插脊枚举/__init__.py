@@ -132,72 +132,84 @@ def 插(
     配置: str = "cfg0",
     幂等键: str = "",
 ) -> dict:
-    port = _口(c, 口号)
-    if port["冻结"] == "是":
-        raise 脊异常("宿主口已冻结")
-    if port["态"] != "空":
-        流水号 = 新号("流水")
+    # 枚举冻结写：写树入口统一过冻窗闸（冻窗内落冻拒行并抛错，唯一证据通道）。
+    from app.modules import 枚举冻结写 as 冻结写
+
+    with 冻结写.冻写临界(c, 口号, "插") as 闸:
+        port = _口(c, 口号)
+        if port["态"] != "空":
+            流水号 = 新号("流水")
+            ts = 现在()
+            c.execute(
+                "INSERT INTO 插拔流水(流水号,口号,向,结果,记时) VALUES(?,?,?,?,?)",
+                (流水号, 口号, "插", "拒", ts),
+            )
+            c.commit()
+            raise 脊异常("同口已有树")
         ts = 现在()
+        流水号 = 新号("流水")
+        结点号 = 新号("结")
         c.execute(
             "INSERT INTO 插拔流水(流水号,口号,向,结果,记时) VALUES(?,?,?,?,?)",
-            (流水号, 口号, "插", "拒", ts),
+            (流水号, 口号, "插", "成", ts),
+        )
+        c.execute(
+            "INSERT INTO 枚举树"
+            "(结点号,口号,父结点,层深,类码摘要,名,入树时,写入冻票) "
+            "VALUES(?,?,?,?,?,?,?,?)",
+            (结点号, 口号, "", 0, 类码, 产品, ts, 闸["冻票号"]),
+        )
+        c.execute(
+            "INSERT INTO 描述符本(结点号,厂商,产品,配置摘要,世代,写时) VALUES(?,?,?,?,?,?)",
+            (结点号, 厂商, 产品, 配置, 1, ts),
+        )
+        c.execute(
+            "UPDATE 宿主口册 SET 态=?, 更新时=? WHERE 口号=?",
+            ("有树", ts, 口号),
         )
         c.commit()
-        raise 脊异常("同口已有树")
-    ts = 现在()
-    流水号 = 新号("流水")
-    结点号 = 新号("结")
-    c.execute(
-        "INSERT INTO 插拔流水(流水号,口号,向,结果,记时) VALUES(?,?,?,?,?)",
-        (流水号, 口号, "插", "成", ts),
-    )
-    c.execute(
-        "INSERT INTO 枚举树(结点号,口号,父结点,层深,类码摘要,名,入树时) VALUES(?,?,?,?,?,?,?)",
-        (结点号, 口号, "", 0, 类码, 产品, ts),
-    )
-    c.execute(
-        "INSERT INTO 描述符本(结点号,厂商,产品,配置摘要,世代,写时) VALUES(?,?,?,?,?,?)",
-        (结点号, 厂商, 产品, 配置, 1, ts),
-    )
-    c.execute(
-        "UPDATE 宿主口册 SET 态=?, 更新时=? WHERE 口号=?",
-        ("有树", ts, 口号),
-    )
-    c.commit()
-    return {"流水号": 流水号, "结点号": 结点号, "口号": 口号, "态": "有树"}
+        return {
+            "流水号": 流水号,
+            "结点号": 结点号,
+            "口号": 口号,
+            "态": "有树",
+            "写时冻票": 闸["冻票号"],
+        }
 
 
 def 钉占位(c, 结点号: str, 接口序: int = 0, 幂等键: str = "") -> dict:
     node = c.execute("SELECT * FROM 枚举树 WHERE 结点号=?", (结点号,)).fetchone()
     if not node:
         raise 脊异常("结点不存在")
-    port = _口(c, node["口号"])
-    if port["冻结"] == "是":
-        raise 脊异常("宿主口已冻结")
-    if 幂等键:
-        old = c.execute(
-            "SELECT * FROM 接口占位 WHERE 幂等键=? AND 态='钉'", (幂等键,)
+    # 枚举冻结写：钉接口也是改树，同一冻窗闸、同一冻拒证通道。
+    from app.modules import 枚举冻结写 as 冻结写
+
+    with 冻结写.冻写临界(c, node["口号"], "钉"):
+        port = _口(c, node["口号"])
+        if 幂等键:
+            old = c.execute(
+                "SELECT * FROM 接口占位 WHERE 幂等键=? AND 态='钉'", (幂等键,)
+            ).fetchone()
+            if old:
+                return dict(old)
+        clash = c.execute(
+            "SELECT * FROM 接口占位 WHERE 结点号=? AND 接口序=? AND 态='钉'",
+            (结点号, 接口序),
         ).fetchone()
-        if old:
-            return dict(old)
-    clash = c.execute(
-        "SELECT * FROM 接口占位 WHERE 结点号=? AND 接口序=? AND 态='钉'",
-        (结点号, 接口序),
-    ).fetchone()
-    if clash:
-        raise 脊异常("接口序已钉")
-    ts = 现在()
-    占位号 = 新号("占")
-    c.execute(
-        "INSERT INTO 接口占位(占位号,结点号,口号,接口序,态,幂等键,钉时,释时) VALUES(?,?,?,?,?,?,?,?)",
-        (占位号, 结点号, node["口号"], 接口序, "钉", 幂等键 or "", ts, ""),
-    )
-    c.execute(
-        "UPDATE 宿主口册 SET 态=?, 更新时=? WHERE 口号=?",
-        ("忙", ts, node["口号"]),
-    )
-    c.commit()
-    return {"占位号": 占位号, "结点号": 结点号, "接口序": 接口序, "态": "钉"}
+        if clash:
+            raise 脊异常("接口序已钉")
+        ts = 现在()
+        占位号 = 新号("占")
+        c.execute(
+            "INSERT INTO 接口占位(占位号,结点号,口号,接口序,态,幂等键,钉时,释时) VALUES(?,?,?,?,?,?,?,?)",
+            (占位号, 结点号, node["口号"], 接口序, "钉", 幂等键 or "", ts, ""),
+        )
+        c.execute(
+            "UPDATE 宿主口册 SET 态=?, 更新时=? WHERE 口号=?",
+            ("忙", ts, node["口号"]),
+        )
+        c.commit()
+        return {"占位号": 占位号, "结点号": 结点号, "接口序": 接口序, "态": "钉"}
 
 
 def 释占位(c, 占位号: str) -> dict:
@@ -274,6 +286,8 @@ def 拔(c, 口号: str) -> dict:
 
 
 def 枚口核(c, 口号: str | None = None) -> dict:
+    from app.modules import 枚举冻结写 as 冻结写
+
     if 口号:
         ports = [dict(_口(c, 口号))]
     else:
@@ -290,6 +304,10 @@ def 枚口核(c, 口号: str | None = None) -> dict:
             "SELECT COUNT(*) FROM 接口占位 WHERE 口号=? AND 态='钉'",
             (口号_,),
         ).fetchone()[0]
+        活票 = 冻结写.当前冻票(c, 口号_)
+        冻位 = p.get("冻结", "否")
+        冻灯 = "亮" if 冻位 == "是" and 活票 is not None else "灭"
+        冻同态 = (冻位 == "是") == (活票 is not None)
         期望 = "空"
         if 树根 and 钉:
             期望 = "忙" if p["态"] != "忙拔" else "忙拔"
@@ -306,6 +324,8 @@ def 枚口核(c, 口号: str | None = None) -> dict:
             过 = 树根 > 0 and 钉 == 0
         elif p["态"] == "空":
             过 = 树根 == 0 and 钉 == 0
+        # 冻位与本口活票必须同态（邻口票不算），否则整口核对破。
+        过 = 过 and 冻同态
         if not 过:
             全过 = False
         行.append(
@@ -314,6 +334,10 @@ def 枚口核(c, 口号: str | None = None) -> dict:
                 "口态": p["态"],
                 "树根": 树根,
                 "钉中": 钉,
+                "冻结": 冻位,
+                "冻灯": 冻灯,
+                "冻票号": 活票["冻票号"] if 活票 is not None else "",
+                "冻核对": "过" if 冻同态 else "破",
                 "核对": "过" if 过 else "破",
             }
         )

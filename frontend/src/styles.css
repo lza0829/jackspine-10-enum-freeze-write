@@ -229,6 +229,240 @@ tr:last-child td {
   font-weight: 700;
 }
 
+/* ===== 枚举冻结写：冻控面板 / 冻灯 / 互斥写结果 ===== */
+:root {
+  --冻: #6fc3ff;
+  --冻深: #2b6f9e;
+}
+.冻控 {
+  margin: 0.4rem 0 1.4rem;
+  padding: 1rem 1.05rem 1.1rem;
+  border: 1px solid var(--线);
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(28, 34, 43, 0.9), rgba(18, 21, 26, 0.72));
+}
+.冻控题 {
+  font-family: var(--牌);
+  font-size: 1.12rem;
+  margin: 0 0 0.5rem;
+  color: var(--冻);
+  letter-spacing: 0.04em;
+}
+.冻行列 {
+  display: grid;
+  gap: 0.7rem;
+}
+.冻行 {
+  border: 1px solid var(--线);
+  border-radius: 7px;
+  padding: 0.75rem 0.85rem;
+  background: rgba(10, 14, 20, 0.5);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.冻行亮 {
+  border-color: var(--冻深);
+  box-shadow: 0 0 0 1px rgba(111, 195, 255, 0.18), 0 0 22px -8px rgba(111, 195, 255, 0.55);
+}
+.冻行头 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.8rem;
+}
+.冻口名 {
+  font-family: var(--牌);
+  font-size: 1.05rem;
+  color: var(--字);
+}
+.冻口注,
+.冻计数 {
+  color: var(--字淡);
+  font-size: 0.84rem;
+}
+.冻计数 {
+  margin-left: auto;
+}
+.冻灯 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  font-size: 0.86rem;
+  padding: 0.18rem 0.6rem 0.18rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--线);
+  color: var(--字淡);
+  background: rgba(0, 0, 0, 0.25);
+  white-space: nowrap;
+}
+.冻灯 .灯点 {
+  width: 0.72rem;
+  height: 0.72rem;
+  border-radius: 50%;
+  background: #4a5566;
+  box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.6);
+  display: inline-block;
+}
+.冻灯.亮 {
+  color: #dff1ff;
+  border-color: var(--冻深);
+  background: rgba(43, 111, 158, 0.28);
+}
+.冻灯.亮 .灯点 {
+  background: var(--冻);
+  box-shadow: 0 0 8px 2px rgba(111, 195, 255, 0.75);
+  animation: 冻灯脉冲 1.4s ease-in-out infinite;
+}
+@keyframes 冻灯脉冲 {
+  0%,
+  100% {
+    box-shadow: 0 0 6px 1px rgba(111, 195, 255, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 12px 4px rgba(111, 195, 255, 0.9);
+  }
+}
+.冻票行 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+  margin: 0.5rem 0 0.6rem;
+}
+.冻票号 {
+  font-size: 0.82rem;
+  color: var(--冻);
+  background: rgba(111, 195, 255, 0.08);
+  border: 1px solid rgba(111, 195, 255, 0.25);
+  border-radius: 4px;
+  padding: 0.12rem 0.45rem;
+  word-break: break-all;
+}
+.冻票号.空 {
+  color: var(--字淡);
+  border-color: var(--线);
+  background: transparent;
+}
+.互斥语 {
+  font-size: 0.8rem;
+  color: var(--字淡);
+}
+.冻钮组 {
+  margin-bottom: 0.55rem;
+}
+button.冻拨钮 {
+  background: linear-gradient(180deg, #8fd4ff, var(--冻));
+  border-color: var(--冻深);
+  color: #06223a;
+}
+button.冻拨钮.解 {
+  background: linear-gradient(180deg, #4fc7a8, var(--通));
+  border-color: #2c6e5d;
+  color: #06231c;
+}
+button.假票钮 {
+  color: #ffb4ad;
+  border-color: rgba(212, 101, 90, 0.55);
+}
+.写果 {
+  margin: 0.15rem 0 0;
+  font-size: 0.9rem;
+}
+.写果.绿 {
+  border-left: 3px solid var(--通);
+  padding-left: 0.6rem;
+}
+.写果.红 {
+  border-left: 3px solid var(--破);
+  padding-left: 0.6rem;
+}
+.冻核 {
+  margin-top: 0.6rem;
+  border-top: 1px dashed var(--线);
+  padding-top: 0.6rem;
+  font-size: 0.86rem;
+}
+.冻核头 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.4rem;
+}
+.冻核根 {
+  color: var(--字淡);
+  margin-bottom: 0.4rem;
+}
+.树根片 {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-left: 0.3rem;
+}
+.树根片 em {
+  font-style: normal;
+  color: var(--字);
+  border: 1px solid var(--线);
+  border-radius: 4px;
+  padding: 0.08rem 0.5rem;
+  background: rgba(0, 0, 0, 0.25);
+}
+.核对点 {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.22rem;
+}
+.核对点 li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: baseline;
+  border-bottom: 1px dotted rgba(46, 55, 68, 0.6);
+  padding-bottom: 0.2rem;
+}
+.点文 {
+  color: var(--字);
+  font-weight: 600;
+}
+.点详情 {
+  color: var(--字淡);
+  font-size: 0.78rem;
+}
+.字淡 {
+  color: var(--字淡);
+}
+.滤行 {
+  align-items: center;
+  flex-wrap: wrap;
+}
+.滤入,
+.滤选 {
+  font-family: var(--正);
+  font-size: 0.9rem;
+  color: var(--字);
+  background: var(--墨浅);
+  border: 1px solid var(--线);
+  border-radius: 4px;
+  padding: 0.5rem 0.65rem;
+}
+.滤入 {
+  min-width: 16rem;
+  flex: 1 1 16rem;
+}
+.滤入::placeholder {
+  color: #6b7686;
+}
+.滤选 {
+  cursor: pointer;
+}
+.块题.小 {
+  font-size: 1.05rem;
+  margin: 0.2rem 0 0.6rem;
+}
+
 @media (max-width: 720px) {
   .牌名 {
     font-size: 2.2rem;

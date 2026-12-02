@@ -3,6 +3,7 @@ from pydantic import BaseModel
 
 from app.db import 连接
 from app.modules import 插脊枚举
+from app.modules import 枚举冻结写 as 冻结写
 
 api = APIRouter()
 
@@ -24,6 +25,25 @@ class 钉入(BaseModel):
 
 class 口号入(BaseModel):
     口号: str = "口甲"
+
+
+class 解冻入(BaseModel):
+    口号: str = "口甲"
+    冻票号: str
+
+
+def _脊异常响应(e: 插脊枚举.脊异常) -> HTTPException:
+    错码 = getattr(e, "错码", "")
+    if 错码:
+        return HTTPException(
+            400,
+            {
+                "错码": 错码,
+                "消息": str(e),
+                "冻票号": getattr(e, "冻票号", ""),
+            },
+        )
+    return HTTPException(400, str(e))
 
 
 def _rows(sql: str, args=()):
@@ -74,8 +94,51 @@ def 宿主口():
 
 
 @api.get("/api/插拔流水")
-def 插拔流水():
-    return _rows("SELECT * FROM 插拔流水 ORDER BY 记时 DESC, 流水号 DESC")
+def 插拔流水(冻票号: str = "", 结果: str = ""):
+    sql = "SELECT * FROM 插拔流水 WHERE 1=1"
+    args: list = []
+    if 冻票号:
+        sql += " AND 冻票号=?"
+        args.append(冻票号)
+    if 结果:
+        sql += " AND 结果=?"
+        args.append(结果)
+    sql += " ORDER BY 记时 DESC, 流水号 DESC"
+    return _rows(sql, tuple(args))
+
+
+@api.get("/api/冻拒行")
+def 冻拒行(冻票号: str = "", 口号: str = ""):
+    c = 连接()
+    try:
+        return 冻结写.冻拒行查询(c, 冻票号=冻票号, 口号=口号)
+    finally:
+        c.close()
+
+
+@api.get("/api/冻态总览")
+def 冻态总览():
+    c = 连接()
+    try:
+        return 冻结写.冻结总览(c)
+    finally:
+        c.close()
+
+
+@api.get("/api/冻结核证")
+def 冻结核证(口号: str = "口甲", 冻票号: str = ""):
+    c = 连接()
+    try:
+        return 冻结写.核证(c, 口号, 冻票号)
+    except 插脊枚举.脊异常 as e:
+        raise _脊异常响应(e) from e
+    finally:
+        c.close()
+
+
+@api.get("/api/冻错码")
+def 冻错码():
+    return {"错码": 冻结写.冻错码表()}
 
 
 @api.get("/api/枚举树")
@@ -117,7 +180,7 @@ def 插(body: 插入):
             幂等键=body.幂等键,
         )
     except 插脊枚举.脊异常 as e:
-        raise HTTPException(400, str(e)) from e
+        raise _脊异常响应(e) from e
     finally:
         c.close()
 
@@ -128,7 +191,7 @@ def 钉占位(body: 钉入):
     try:
         return 插脊枚举.钉占位(c, body.结点号, body.接口序, body.幂等键)
     except 插脊枚举.脊异常 as e:
-        raise HTTPException(400, str(e)) from e
+        raise _脊异常响应(e) from e
     finally:
         c.close()
 
@@ -160,5 +223,27 @@ def 枚口核(口号: str | None = None):
     c = 连接()
     try:
         return 插脊枚举.枚口核(c, 口号)
+    finally:
+        c.close()
+
+
+@api.post("/api/冻结开冻")
+def 冻结开冻(body: 口号入 = 口号入()):
+    c = 连接()
+    try:
+        return 冻结写.开冻(c, body.口号)
+    except 插脊枚举.脊异常 as e:
+        raise _脊异常响应(e) from e
+    finally:
+        c.close()
+
+
+@api.post("/api/冻结解冻")
+def 冻结解冻(body: 解冻入):
+    c = 连接()
+    try:
+        return 冻结写.解冻(c, body.口号, body.冻票号)
+    except 插脊枚举.脊异常 as e:
+        raise _脊异常响应(e) from e
     finally:
         c.close()
